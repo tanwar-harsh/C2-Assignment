@@ -39,3 +39,7 @@ web/.next/
 
 # Browser tooling artifacts
 .playwright-mcp/
+
+# Demo recordings
+recordings/
+brag-output*/
