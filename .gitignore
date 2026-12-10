@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+secrets/
+
+# Runtime data
+var/
+logs/
+*.sqlite
+*.db
+qdrant_storage/
+
+# Eval run artifacts (the curated report is committed)
+eval/results/*
+!eval/results/.gitkeep
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Web console
+web/node_modules/
+web/.next/
+
+# Browser tooling artifacts
+.playwright-mcp/

@@ -1,0 +1,80 @@
+x-ska-env: &ska-env
+  SKA_QDRANT_URL: http://qdrant:6333
+  SKA_OLLAMA_BASE_URL: ${SKA_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+  SKA_KEY_PEPPER: ${SKA_KEY_PEPPER:-dev-pepper-change-me}
+  SKA_RELEVANCE_THRESHOLD: ${SKA_RELEVANCE_THRESHOLD:-0.30}
+
+x-ska-common: &ska-common
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: ska:latest
+  environment: *ska-env
+  # Run as the host user so the bind-mounted ./var is writable on Linux (run `mkdir -p var` first).
+  user: "${UID:-1000}:${GID:-1000}"
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - ./var:/app/var
+    - ./data/corpus:/app/data/corpus:ro
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/6333 && printf \"GET /readyz HTTP/1.0\\r\\n\\r\\n\" >&3 && head -n1 <&3 | grep -q 200'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  init:
+    <<: *ska-common
+    command: sh -c "python -m ska.cli ingest && python -m ska.cli seed-keys"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *ska-common
+    command: uvicorn ska.api.app:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  web:
+    build:
+      context: web
+      dockerfile: Dockerfile
+    ports:
+      # Loopback only: the console holds the demo keys and is not authenticated.
+      - "127.0.0.1:3000:3000"
+    environment:
+      SKA_API_URL: http://api:8000
+      SKA_TEST_KEYS_PATH: /app/var/secrets/test_keys.env
+      SKA_AUDIT_LOG_PATH: /app/var/log/audit.jsonl
+    volumes:
+      - ./var:/app/var:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  qdrant_data:
+  ollama_data:
