@@ -45,7 +45,7 @@ Status legend: `TODO` · `IN PROGRESS` · `BLOCKED` · `DONE`
 - [x] Graph diagram in README
 - [x] `docker compose up` works from a clean clone
 - [x] Evaluation report (`eval/REPORT.md`)
-- [ ] 4–5 minute screen recording
+- [x] 4–5 minute screen recording ([release v1.0.0](https://github.com/tanwar-harsh/C2-Assignment/releases/tag/v1.0.0))
 
 ## Log
 

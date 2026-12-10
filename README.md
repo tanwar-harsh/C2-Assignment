@@ -6,6 +6,17 @@ Answers employee questions from company documents, with a citation for every ans
 - **Hybrid retrieval:** dense (Qdrant) plus BM25, fused with RRF, reranked by a cross-encoder.
 - **Access control in code:** the caller's team comes from the API key and filters every index read. Restricted and missing look identical.
 
+By Harsh Tanwar.
+
+## Demo videos
+
+[![Secure Knowledge Assistant](https://github.com/tanwar-harsh/C2-Assignment/releases/download/v1.0.0/secure-knowledge-assistant-poster.jpg)](https://github.com/tanwar-harsh/C2-Assignment/releases/tag/v1.0.0)
+
+- [Walkthrough (4.5 min, captioned)](https://github.com/tanwar-harsh/C2-Assignment/releases/download/v1.0.0/secure-knowledge-assistant-walkthrough.mp4): the whole project running on the Docker stack (agent graph, retrieval, demo console, MCP attacks, audit log, eval results).
+- [Launch video (20 s)](https://github.com/tanwar-harsh/C2-Assignment/releases/download/v1.0.0/secure-knowledge-assistant-launch.mp4).
+
+Re-record the walkthrough with `cd web && node scripts/record-demo.mjs` while the stack is running.
+
 ## Architecture
 
 ```mermaid
